@@ -77,9 +77,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg.action === "fetchUrl") {
+    const ALLOWED_FETCH_HOSTS = new Set(["raw.githubusercontent.com", "cdn.jsdelivr.net", "nopaste.net"]);
     (async () => {
       try {
-        const r = await fetch(msg.url, { cache: "no-store" });
+        const parsed = new URL(String(msg.url || ""));
+        if (parsed.protocol !== "https:" || !ALLOWED_FETCH_HOSTS.has(parsed.hostname)) {
+          throw new Error("URL không nằm trong danh sách cho phép");
+        }
+        const r = await fetch(parsed.href, { cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
         sendResponse({ ok: true, text: await r.text() });
       } catch (e) { sendResponse({ ok: false, err: e.message }); }

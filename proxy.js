@@ -16,6 +16,8 @@
     return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, "0")).join(":");
   };
 
+  const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
   const appendLog = (html, type) => {
     const box = document.getElementById("ng-log-box");
     if (!box) return;
@@ -65,16 +67,27 @@
         const codes = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         if (!codes.length) throw new Error("Không có code nào từ URL");
 
-        // Dán vào textarea
+        // Dán vào textarea (tránh nối trùng lặp nếu code đã có sẵn)
         const codeInput = document.getElementById("ng-code-input");
+        let addedCount = codes.length;
         if (codeInput) {
-          const cur = codeInput.value.trim();
-          codeInput.value = cur ? cur + "\n" + codes.join("\n") : codes.join("\n");
-          codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+          const existing = codeInput.value.split(/[\r\n,;]+/).map(l => l.trim()).filter(Boolean);
+          const existingSet = new Set(existing);
+          const fresh = codes.filter(c => !existingSet.has(c));
+          addedCount = fresh.length;
+          if (fresh.length) {
+            const cur = codeInput.value.trim();
+            codeInput.value = cur ? cur + "\n" + fresh.join("\n") : fresh.join("\n");
+            codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+          }
         }
-        appendLog(`📥 Đã tải ${codes.length} code từ nguồn (cập nhật: ${data.updated || "?"}, ghi chú: ${data.note || "?"})`, "info");
+        const safeUpdated = escHtml(data.updated || "?");
+        const safeNote = escHtml(data.note || "?");
+        appendLog(addedCount > 0
+          ? `📥 Đã tải ${addedCount}/${codes.length} code mới từ nguồn (cập nhật: ${safeUpdated}, ghi chú: ${safeNote})`
+          : `📥 Tất cả ${codes.length} code từ nguồn đều đã có trong ô nhập (cập nhật: ${safeUpdated})`, "info");
       } catch (e) {
-        appendLog(`⚠ Lỗi tải từ nguồn: ${e.message}`, "bad");
+        appendLog(`⚠ Lỗi tải từ nguồn: ${escHtml(e.message)}`, "bad");
       } finally {
         btn.innerHTML = origHTML;
         btn.title = "Tải code từ nguồn và dán vào ô";

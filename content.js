@@ -25,6 +25,7 @@
       <span id="ng-title"><span id="ng-logo">${ICONS.delta}</span><span id="ng-ttl"><span class="ng-ttl-sub">DELTA FORCE</span><span class="ng-ttl-main">AUTO REDEEM</span></span></span>
       <span id="ng-ready-badge" class="ng-badge" title="Extension đang hoạt động trên *.garena.sg"><i class="ng-badge-dot"></i><span>SẴN SÀNG</span></span>
       <div id="ng-header-actions">
+        <button id="ng-preset-pill" title="Nhấn để chuyển nhanh chế độ tốc độ"></button>
         <button id="ng-settings-btn" title="Cài đặt tốc độ">${ICONS.gear}</button>
         <button id="ng-minimize" title="Thu gọn / Mở rộng">${ICONS.chevDown}</button>
       </div>
@@ -40,7 +41,7 @@
       <div id="ng-progress-bar"><i id="ng-progress-fill"></i></div>
     </div>
     <div id="ng-body">
-      <div class="ng-field-label">${ICONS.ticket}<span>MÃ GIFT CODE</span><button id="ng-remote-btn" class="ng-mini-btn" title="Tải code từ nguồn và dán vào ô">${ICONS.cloudDL}</button><button id="ng-paste-btn" class="ng-mini-btn" title="Dán danh sách code từ clipboard">${ICONS.clipboard}</button></div>
+      <div class="ng-field-label">${ICONS.ticket}<span>MÃ GIFT CODE</span><span class="ng-mini-actions"><button id="ng-remote-btn" class="ng-mini-btn" title="Tải code từ nguồn và dán vào ô">${ICONS.cloudDL}</button><button id="ng-paste-btn" class="ng-mini-btn" title="Dán danh sách code từ clipboard">${ICONS.clipboard}</button><button id="ng-clear-input-btn" class="ng-mini-btn" title="Xoá toàn bộ ô nhập code">${ICONS.trash}</button></span></div>
       <textarea id="ng-code-input" placeholder="Dán danh sách code vào đây, mỗi code một dòng..."></textarea>
       <div id="ng-code-stats"></div>
       <div class="ng-btn-row">
@@ -156,6 +157,8 @@
     #ng-progress.ng-pg-slow #ng-progress-fill { background: linear-gradient(90deg, #ffc400, #ff8c00); }
     #ng-title svg, #ng-minimize svg, #ng-start-btn svg, #ng-retry-btn svg, #ng-summary-btn svg, #ng-settings-btn svg, .ng-field-label svg, .ng-log-title svg, #ng-sum-header svg, #ng-sum-close svg, #ng-set-header svg, #ng-set-close svg { display: block; flex: none; }
     #ng-header-actions { display: flex; align-items: center; gap: 4px; }
+    #ng-preset-pill { background: rgba(2, 28, 23, 0.22); border: none; color: #01241d; height: 28px; padding: 0 8px; border-radius: 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.3px; cursor: pointer; display: flex; align-items: center; gap: 3px; white-space: nowrap; transition: 0.2s; }
+    #ng-preset-pill:hover { background: rgba(2, 28, 23, 0.38); }
     #ng-settings-btn, #ng-minimize { background: rgba(2, 28, 23, 0.22); border: none; color: #01241d; width: 30px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; border-radius: 8px; transition: 0.2s; }
     #ng-settings-btn:hover, #ng-minimize:hover { background: rgba(2, 28, 23, 0.38); }
     #ng-stats-box {
@@ -210,7 +213,9 @@
       min-height: 0;
     }
     .ng-field-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: bold; color: #8fa8bf; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .ng-mini-btn { margin-left: auto; background: transparent; border: none; color: inherit; width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; border-radius: 7px; opacity: 0.7; transition: 0.2s; }
+    .ng-mini-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+    .ng-mini-btn { background: transparent; border: none; color: inherit; width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; border-radius: 7px; opacity: 0.7; transition: 0.2s; }
+    .ng-log-title .ng-mini-btn { margin-left: auto; }
     .ng-mini-btn:hover { color: #00ffc8; opacity: 1; background: rgba(0,255,200,0.1); }
     .ng-mini-btn svg { display: block; flex: none; }
     #ng-code-input {
@@ -290,7 +295,10 @@
       background: #0e1826;
       border: 1px solid #24374b;
       padding: 10px 12px;
-      height: 50px;
+      height: 92px;
+      min-height: 60px;
+      max-height: 220px;
+      resize: vertical;
       overflow-y: auto;
       font-family: Consolas, "Courier New", monospace;
       font-size: 12.5px;
@@ -347,8 +355,8 @@
     #ng-sum-footer { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 12px 10px; border-top: 1px solid #182534; font-size: 12px; color: #8fa8bf; align-items: center; }
     #ng-sum-footer b { color: #00ffc8; }
     #ng-sum-actions { margin-left: auto; display: flex; gap: 6px; }
-    #ng-sum-copy, #ng-sum-csv { background: rgba(0,255,200,0.05); color: #00ffc8; border: 1px solid rgba(0,255,200,0.45); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 11px; letter-spacing: 0.4px; cursor: pointer; transition: 0.2s; font-family: inherit; }
-    #ng-sum-copy:hover, #ng-sum-csv:hover { background: rgba(0,255,200,0.13); border-color: #00ffc8; }
+    #ng-sum-copy, #ng-sum-copy-codes, #ng-sum-csv { background: rgba(0,255,200,0.05); color: #00ffc8; border: 1px solid rgba(0,255,200,0.45); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 11px; letter-spacing: 0.4px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    #ng-sum-copy:hover, #ng-sum-copy-codes:hover, #ng-sum-csv:hover { background: rgba(0,255,200,0.13); border-color: #00ffc8; }
     tr.ng-row-ok td { color: #00e676; }
     tr.ng-row-bad td { color: #ff6b78; }
     tr.ng-row-warn td { color: #ffc400; }
@@ -390,6 +398,8 @@
     html.ng-df-mobile #ng-header { margin: 8px 8px 0; padding: 8px 10px; gap: 6px; }
     html.ng-df-mobile .ng-ttl-sub { letter-spacing: 1.6px; }
     html.ng-df-mobile #ng-settings-btn, html.ng-df-mobile #ng-minimize { width: 36px; height: 32px; }
+    html.ng-df-mobile #ng-preset-pill { height: 32px; padding: 0 7px; font-size: 9.5px; }
+    html.ng-df-mobile .ng-badge { display: none; }
     html.ng-df-mobile .ng-mini-btn { width: 34px; height: 30px; }
     html.ng-df-mobile #ng-body { padding: 10px 10px 4px; gap: 8px; }
     html.ng-df-mobile #ng-progress { margin: 8px 8px 0; gap: 6px; }
@@ -484,6 +494,7 @@
           <span>⚡ Tốc độ: <b>${avgSec}s/code</b></span>
           <span id="ng-sum-actions">
             <button id="ng-sum-copy" title="Copy danh sách kết quả vào clipboard (theo bộ lọc đang chọn)">📋 COPY</button>
+            <button id="ng-sum-copy-codes" title="Chỉ copy các mã code (mỗi mã 1 dòng) theo bộ lọc đang chọn">🔑 COPY MÃ</button>
             <button id="ng-sum-csv" title="Tải kết quả ra file CSV (mở được bằng Excel)">⬇ CSV</button>
           </span>
         </div>
@@ -502,16 +513,7 @@
     });
     const filteredRows = () => lastSummary.filter(r => !sumFilterLabel || r.label === sumFilterLabel);
     const stampNow = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-    document.getElementById("ng-sum-copy").onclick = async () => {
-      const rows = filteredRows();
-      if (!rows.length) return;
-      const okN = rows.filter(r => r.status === "SUCCESS").length;
-      const text = [
-        `KẾT QUẢ ĐỔI CODE DELTA FORCE — ${stampNow()}${sumFilterLabel ? ` (lọc: ${sumFilterLabel})` : ""}`,
-        `Thành công: ${okN}/${rows.length}`,
-        "",
-        ...rows.map((r, i) => `${i + 1}. ${r.code} — ${r.label}${r.note ? ` — ${r.note}` : ""}`)
-      ].join("\n");
+    const copyText = async (text) => {
       let copied = false;
       try { await navigator.clipboard.writeText(text); copied = true; } catch (_) {}
       if (!copied) {
@@ -525,7 +527,35 @@
           ta.remove();
         } catch (_) {}
       }
+      return copied;
+    };
+    const flashBtn = (btn, label) => {
+      const orig = btn.textContent;
+      btn.textContent = label;
+      setTimeout(() => { btn.textContent = orig; }, 1500);
+    };
+    const copyBtn = document.getElementById("ng-sum-copy");
+    copyBtn.onclick = async () => {
+      const rows = filteredRows();
+      if (!rows.length) return;
+      const okCount = rows.filter(r => r.status === "SUCCESS").length;
+      const text = [
+        `KẾT QUẢ ĐỔI CODE DELTA FORCE — ${stampNow()}${sumFilterLabel ? ` (lọc: ${sumFilterLabel})` : ""}`,
+        `Thành công: ${okCount}/${rows.length}`,
+        "",
+        ...rows.map((r, i) => `${i + 1}. ${r.code} — ${r.label}${r.note ? ` — ${r.note}` : ""}`)
+      ].join("\n");
+      const copied = await copyText(text);
+      if (copied) flashBtn(copyBtn, "✔ ĐÃ COPY");
       appendLog(copied ? `📋 Đã copy ${rows.length} kết quả vào clipboard` : "⚠ Không copy được vào clipboard", copied ? "info" : "bad");
+    };
+    const copyCodesBtn = document.getElementById("ng-sum-copy-codes");
+    copyCodesBtn.onclick = async () => {
+      const rows = filteredRows();
+      if (!rows.length) return;
+      const copied = await copyText(rows.map(r => r.code).join("\n"));
+      if (copied) flashBtn(copyCodesBtn, "✔ ĐÃ COPY");
+      appendLog(copied ? `🔑 Đã copy ${rows.length} mã code vào clipboard` : "⚠ Không copy được vào clipboard", copied ? "info" : "bad");
     };
     document.getElementById("ng-sum-csv").onclick = () => {
       const rows = filteredRows();
@@ -549,11 +579,16 @@
   modal.addEventListener("click", e => { if (e.target === modal) closeSummary(); });
 
   // ===== MODAL CÀI ĐẶT TỐC ĐỘ =====
-  const DEFAULT_CONFIG = { maxRetries: 0, delayBetweenCodesMs: 1000, timeoutMs: 2000, retryDelayMs: 1000, pollMs: 100, submitClickRetries: 1, submitConfirmMs: 350, skipTriedCodes: true, jitterDelay: true, notifyOnDone: true };
+  const DEFAULT_CONFIG = { maxRetries: 0, delayBetweenCodesMs: 1000, timeoutMs: 2000, retryDelayMs: 1000, pollMs: 100, submitClickRetries: 1, submitConfirmMs: 350, skipTriedCodes: true, jitterDelay: true, notifyOnDone: true, stopOnVerify: true };
   const SPEED_PRESETS = {
     safe: { delayBetweenCodesMs: 2500, timeoutMs: 3000, pollMs: 100, submitConfirmMs: 500, submitClickRetries: 1, maxRetries: 2, retryDelayMs: 2000 },
     balanced: { delayBetweenCodesMs: 1000, timeoutMs: 2000, pollMs: 100, submitConfirmMs: 350, submitClickRetries: 1, maxRetries: 0, retryDelayMs: 1000 },
     fast: { delayBetweenCodesMs: 300, timeoutMs: 1200, pollMs: 50, submitConfirmMs: 200, submitClickRetries: 2, maxRetries: 0, retryDelayMs: 500 }
+  };
+  const PRESET_META = {
+    safe: { label: "🛡 AN TOÀN", next: "balanced" },
+    balanced: { label: "⚖ CÂN BẰNG", next: "fast" },
+    fast: { label: "⚡ THẦN TỐC", next: "safe" }
   };
   const CODE_HISTORY_KEY = "ng_df_code_history";
   const TERMINAL_STATUSES = ["SUCCESS", "LIMIT_REACHED", "EXPIRED", "PRESENT_ERROR", "INVALID", "USED"];
@@ -622,6 +657,13 @@
           </div>
           <div class="ng-set-check"><input type="checkbox" class="ng-set-toggle" data-key="notifyOnDone" ${userConfig.notifyOnDone ? "checked" : ""}></div>
         </div>
+        <div class="ng-set-row">
+          <div>
+            <div class="ng-set-label">Tự dừng khi gặp Captcha / Rate-limit</div>
+            <div class="ng-set-hint">Dừng ngay nếu cần xác minh Captcha hoặc lỗi tốc độ 3 lần liên tiếp</div>
+          </div>
+          <div class="ng-set-check"><input type="checkbox" class="ng-set-toggle" data-key="stopOnVerify" ${userConfig.stopOnVerify ? "checked" : ""}></div>
+        </div>
       </div>
       <div id="ng-set-actions">
         <button id="ng-set-clear-hist" title="Xoá toàn bộ lịch sử code đã thử">XOÁ LỊCH SỬ</button>
@@ -636,11 +678,36 @@
   const setConfigInputs = cfg => settingsModal.querySelectorAll(".ng-set-input").forEach(inp => { inp.value = cfg[inp.dataset.key]; });
   const setToggles = cfg => settingsModal.querySelectorAll(".ng-set-toggle").forEach(inp => { inp.checked = !!cfg[inp.dataset.key]; });
 
+  const presetPill = document.getElementById("ng-preset-pill");
+  const detectPreset = (cfg) => {
+    for (const [k, p] of Object.entries(SPEED_PRESETS)) {
+      if (Object.keys(p).every(f => Number(cfg[f]) === p[f])) return k;
+    }
+    return null;
+  };
+  const updatePresetPill = () => {
+    if (!presetPill) return;
+    const key = detectPreset(userConfig);
+    presetPill.textContent = key ? PRESET_META[key].label : "⚙ TÙY CHỈNH";
+    presetPill.dataset.preset = key || "";
+  };
+  updatePresetPill();
+  if (presetPill) {
+    presetPill.onclick = () => {
+      const cur = detectPreset(userConfig);
+      const nextKey = cur ? PRESET_META[cur].next : "balanced";
+      Object.assign(userConfig, SPEED_PRESETS[nextKey]);
+      saveUserConfig();
+      updatePresetPill();
+      appendLog(`⚙ Đã chuyển sang chế độ <b>${PRESET_META[nextKey].label}</b>`, "info");
+    };
+  }
+
   settingsModal.querySelectorAll("#ng-set-presets button").forEach(b => { b.onclick = () => setConfigInputs(SPEED_PRESETS[b.dataset.preset]); });
   settingsBtn.onclick = () => { setConfigInputs(userConfig); setToggles(userConfig); settingsModal.style.display = "flex"; };
   document.getElementById("ng-set-close").onclick = closeSettings;
   document.getElementById("ng-set-reset").onclick = () => { setConfigInputs(DEFAULT_CONFIG); setToggles(DEFAULT_CONFIG); };
-  document.getElementById("ng-set-clear-hist").onclick = () => { try { localStorage.removeItem(CODE_HISTORY_KEY); } catch (_) {} appendLog("🗑 Đã xoá lịch sử code đã thử", "info"); };
+  document.getElementById("ng-set-clear-hist").onclick = () => { try { localStorage.removeItem(CODE_HISTORY_KEY); } catch (_) {} updateCodeStats(); appendLog("🗑 Đã xoá lịch sử code đã thử", "info"); };
   document.getElementById("ng-set-save").onclick = () => {
     settingsModal.querySelectorAll(".ng-set-input").forEach(inp => {
       const f = SETTINGS_FIELDS.find(x => x.key === inp.dataset.key);
@@ -650,6 +717,7 @@
     });
     settingsModal.querySelectorAll(".ng-set-toggle").forEach(inp => { userConfig[inp.dataset.key] = inp.checked; });
     saveUserConfig();
+    updatePresetPill();
     closeSettings();
     appendLog("⚙ Đã lưu cài đặt — áp dụng từ lần chạy tiếp theo", "info");
   };
@@ -667,7 +735,24 @@
     }
   };
 
-  // Kéo panel bằng chuột lẫn cảm ứng 
+  // Kéo panel bằng chuột lẫn cảm ứng + lưu vị trí
+  const PANEL_POS_KEY = "ng_df_panel_pos";
+  const savePanelPos = (left, top) => { try { localStorage.setItem(PANEL_POS_KEY, JSON.stringify({ left, top })); } catch (_) {} };
+  const restorePanelPos = () => {
+    if (document.documentElement.classList.contains("ng-df-mobile")) return;
+    try {
+      const pos = JSON.parse(localStorage.getItem(PANEL_POS_KEY) || "null");
+      if (!pos || typeof pos.left !== "number" || typeof pos.top !== "number") return;
+      const maxX = Math.max(0, window.innerWidth - panel.offsetWidth);
+      const maxY = Math.max(0, window.innerHeight - Math.min(panel.offsetHeight, window.innerHeight));
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+      panel.style.left = Math.min(Math.max(0, pos.left), maxX) + "px";
+      panel.style.top = Math.min(Math.max(0, pos.top), maxY) + "px";
+    } catch (_) {}
+  };
+  restorePanelPos();
+
   const header = document.getElementById("ng-header");
   let dragId = null, dragX = 0, dragY = 0;
   header.addEventListener("pointerdown", e => {
@@ -688,7 +773,13 @@
     panel.style.left = Math.min(Math.max(0, e.clientX - dragX), maxX) + "px";
     panel.style.top = Math.min(Math.max(0, e.clientY - dragY), maxY) + "px";
   });
-  const endDrag = e => { if (dragId !== null && e.pointerId === dragId) dragId = null; };
+  const endDrag = e => {
+    if (dragId !== null && e.pointerId === dragId) {
+      dragId = null;
+      const left = parseFloat(panel.style.left), top = parseFloat(panel.style.top);
+      if (Number.isFinite(left) && Number.isFinite(top)) savePanelPos(left, top);
+    }
+  };
   document.addEventListener("pointerup", endDrag);
   document.addEventListener("pointercancel", endDrag);
 
@@ -747,57 +838,10 @@
     logBox.scrollTop = logBox.scrollHeight;
   }
 
-  // ===== 2. CHUYỂN HƯỚNG CONSOLE.LOG RA GIAO DIỆN  =====
-  const originalConsoleLog = console.log.bind(console);
-  const originalConsoleWarn = console.warn.bind(console);
-  const originalConsoleError = console.error.bind(console);
-  const originalConsoleTable = console.table.bind(console);
-
-  function formatArgs(args) {
-    if (args.length === 1 && typeof args[0] === 'object' && args[0] !== null && 'code' in args[0] && 'msg' in args[0]) {
-      return null;
-    }
-    
-    let msg = "";
-    if (typeof args[0] === 'string') {
-      let cleanStr = args[0].replace(/%c/g, '').trim();
-      let extraParts = [];
-      for (let i = 1; i < args.length; i++) {
-        if (typeof args[i] === 'string' && (args[i].includes('color:') || args[i].includes('background:') || args[i].includes('font-'))) {
-          continue; 
-        }
-        if (typeof args[i] === 'object') {
-          if (args[i] !== null && 'code' in args[i] && 'msg' in args[i]) continue; 
-          extraParts.push(JSON.stringify(args[i]));
-        } else {
-          extraParts.push(args[i]);
-        }
-      }
-      msg = cleanStr + (extraParts.length ? ' ' + extraParts.join(' ') : '');
-    } else {
-      msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ');
-    }
-    return msg.trim();
+  // ===== 2. GHI NHẬT KÝ NỘI BỘ (AN TOÀN, KHÔNG GHI ĐÈ CONSOLE TOÀN CỤC) =====
+  function logMsg(text, type = "info") {
+    appendLog(escHtml(text), type);
   }
-
-  const OWN_LOG_MARKERS = ["Đang chạy", "TỰ ĐỘNG ĐỔI CODE", "Tổng code:", "Tốc độ:", "KẾT QUẢ TỔNG KẾT", "ĐÃ DỪNG", "Bỏ qua", "Tất cả code", "Không tìm thấy ô nhập"];
-  const isOwnLog = msg => !!msg && (/^\[\d+\/\d+\]/.test(msg) || OWN_LOG_MARKERS.some(p => msg.includes(p)));
-
-  console.log = (...args) => {
-    originalConsoleLog(...args);
-    let msg = formatArgs(args);
-    if (!isOwnLog(msg)) return;
-    if (msg.includes("Đang chạy")) appendLog("▶ " + msg, "run");
-    else if (msg.includes("Thành công")) appendLog("✔ " + msg, "ok");
-    else if (msg.includes("Đã sử dụng") || msg.includes("Hết hạn") || msg.includes("Không hợp lệ")) appendLog("✘ " + msg, "bad");
-    else if (msg.includes("HOÀN TẤT") || msg.includes("TỰ ĐỘNG") || msg.includes("KẾT QUẢ")) appendLog("◆ " + msg, "title");
-    else appendLog(msg, "info");
-  };
-
-  console.warn = (...args) => { originalConsoleWarn(...args); let m = formatArgs(args); if (isOwnLog(m)) appendLog("⚠️ " + m, "warn"); };
-  console.error = (...args) => { originalConsoleError(...args); let m = formatArgs(args); if (isOwnLog(m)) appendLog("❌ " + m, "bad"); };
-
-  console.table = (...args) => originalConsoleTable(...args);
 
   // ===== 3. CORE SCRIPT CHẠY ĐỔI CODE =====
   const startBtn = document.getElementById("ng-start-btn");
@@ -1020,10 +1064,15 @@
     stopKeepAlive();
   }
 
+  const parseCodes = (raw) => String(raw || "")
+    .split(/[\r\n,;]+/)
+    .map(x => x.trim().replace(/^\d+[.)]\s+/, "").trim())
+    .filter(Boolean);
+
   const codeInput = document.getElementById("ng-code-input");
   const codeStats = document.getElementById("ng-code-stats");
   const updateCodeStats = () => {
-    const lines = codeInput.value.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const lines = parseCodes(codeInput.value);
     if (!lines.length) { codeStats.innerHTML = ""; codeStats.style.display = "none"; return; }
     codeStats.style.display = "flex";
     const uniq = [...new Set(lines)];
@@ -1037,14 +1086,22 @@
   codeInput.addEventListener("input", updateCodeStats);
   updateCodeStats();
 
+  document.getElementById("ng-clear-input-btn").onclick = () => {
+    if (!codeInput.value.trim()) return;
+    codeInput.value = "";
+    updateCodeStats();
+    appendLog("🗑 Đã xoá danh sách code trong ô nhập", "info");
+  };
+
   document.getElementById("ng-paste-btn").onclick = async () => {
     try {
       const text = (await navigator.clipboard.readText() || "").trim();
       if (!text) { appendLog("📋 Clipboard trống — không có gì để dán", "warn"); return; }
+      const parsed = parseCodes(text);
       const cur = codeInput.value.trim();
-      codeInput.value = cur ? cur + "\n" + text : text;
+      codeInput.value = cur ? cur + "\n" + parsed.join("\n") : parsed.join("\n");
       updateCodeStats();
-      appendLog(`📋 Đã dán ${text.split(/\n+/).filter(x => x.trim()).length} dòng từ clipboard`, "info");
+      appendLog(`📋 Đã dán ${parsed.length} code từ clipboard`, "info");
     } catch (_) {
       appendLog("Không đọc được clipboard (bị chặn) — hãy dán tay bằng Ctrl+V vào ô nhập", "warn");
     }
@@ -1062,7 +1119,7 @@
       appendLog("Vui lòng dán code vào ô trống!", "bad");
       return;
     }
-    const allLines = raw.split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const allLines = parseCodes(raw);
     const codes = [...new Set(allLines)];
     if (allLines.length > codes.length) appendLog(`🧹 Bỏ ${allLines.length - codes.length} code trùng trong danh sách`, "warn");
     lastSummary = [];
@@ -1086,7 +1143,7 @@
       const tried = CODES.filter(c => hist[c]);
       if (tried.length) {
         RUN_CODES = CODES.filter(c => !hist[c]);
-        console.log(`⏭ Bỏ qua ${tried.length} code đã thử trước đó: ${tried.map(c => `${c} (${hist[c].s})`).join(", ")}`);
+        logMsg(`⏭ Bỏ qua ${tried.length} code đã thử trước đó: ${tried.map(c => `${c} (${hist[c].s})`).join(", ")}`, "info");
         skippedRows = tried.map(c => ({ code: c, status: "SKIPPED", note: `đã thử lần trước: ${hist[c].s}` }));
         // Nạp vào thống kê để ô "CÒN LẠI" và thanh tỉ lệ tính đúng
         currentResults.push(...skippedRows);
@@ -1094,7 +1151,7 @@
       }
     }
     if (!RUN_CODES.length) {
-      console.log("Tất cả code đều đã thử trước đó — không có gì để chạy.");
+      logMsg("Tất cả code đều đã thử trước đó — không có gì để chạy.", "info");
       return { rows: skippedRows.map(r => ({ ...r, stt: "", label: "Đã bỏ qua" })), unrun: [] };
     }
     
@@ -1142,7 +1199,7 @@
     const findButton = () => document.querySelector(".btn-exchange") || [...document.querySelectorAll("a,button")].find(el => visible(el) && el.innerText.trim() === "Đổi");
 
     // Kiểm tra trước khi cài hook — thiếu ô nhập/nút thì thoát sạch, không phải gỡ hook
-    if (!findInput() || !findButton()) { console.error("Không tìm thấy ô nhập hoặc nút Đổi."); return null; }
+    if (!findInput() || !findButton()) { logMsg("❌ Không tìm thấy ô nhập hoặc nút Đổi.", "bad"); return null; }
 
     if (originalFetch) {
       window.fetch = async (...args) => {
@@ -1210,7 +1267,7 @@
         if (!inp || !btn) { clearCurCountdown(); return { stt: `${index}/${total}`, code, status: "OTHER", message: "Không tìm thấy ô nhập hoặc nút Đổi." }; }
         
         setValue(inp, ""); await sleep(50); setValue(inp, code); await sleep(80);
-        console.log(`%c[${index}/${total}] Đang chạy%c ${code}`, "", "");
+        logMsg(`▶ [${index}/${total}] Đang chạy ${code}`, "run");
         
         requestStarts.length = 0; networkResponses.length = 0;
         const start = Date.now();
@@ -1286,9 +1343,10 @@
       const results = [];
       const total = codes.length;
       let backoffMs = 0;
-      if (title) console.log(`%c${title}`, "");
+      let consecTempErrors = 0;
+      if (title) logMsg(`◆ ${title}`, "title");
       for (let i = 0; i < codes.length; i++) {
-        if (stopRequested) { console.log(`⏹ ĐÃ DỪNG — đã xử lý ${i}/${total}, còn ${total - i} code chưa chạy`); break; }
+        if (stopRequested) { logMsg(`⏹ ĐÃ DỪNG — đã xử lý ${i}/${total}, còn ${total - i} code chưa chạy`, "warn"); break; }
         const cycleT0 = Date.now();
         if (cycleStartTs) emaCycleMs = emaCycleMs ? Math.round(emaCycleMs * 0.7 + (cycleT0 - cycleStartTs) * 0.3) : (cycleT0 - cycleStartTs);
         cycleStartTs = cycleT0;
@@ -1301,11 +1359,26 @@
         updateStatsBox();
 
         const note = displayMessage(r);
-        console.log(`%c[${r.stt}] ${STATUS_LABELS[r.status]}%c ${r.code}${note ? `: ${note}` : ""}`, "", "");
+        const logType = r.status === "SUCCESS" ? "ok" : (["EXPIRED", "INVALID", "PRESENT_ERROR"].includes(r.status) ? "bad" : (["LIMIT_REACHED", "USED", "TEMP_ERROR", "VERIFY"].includes(r.status) ? "warn" : "info"));
+        const prefix = r.status === "SUCCESS" ? "✔" : "✘";
+        logMsg(`${prefix} [${r.stt}] ${STATUS_LABELS[r.status]} ${r.code}${note ? `: ${note}` : ""}`, logType);
+
+        if (r.status === "VERIFY" && CONFIG.stopOnVerify) {
+          stopRequested = true;
+          logMsg("🛑 Gặp xác minh Captcha — tự động dừng để bảo vệ tài khoản", "warn");
+          break;
+        }
         if (r.status === "TEMP_ERROR") {
+          consecTempErrors++;
+          if (CONFIG.stopOnVerify && consecTempErrors >= 3) {
+            stopRequested = true;
+            logMsg("🛑 Bị giới hạn tốc độ 3 lần liên tiếp — tự động dừng để tránh khóa tạm thời", "warn");
+            break;
+          }
           backoffMs = Math.min(backoffMs ? backoffMs * 2 : CONFIG.delayBetweenCodesMs, 10000);
-          appendLog(`⚠ Bị giới hạn tốc độ — nghỉ thêm ${backoffMs}ms trước code kế tiếp`, "warn");
+          logMsg(`⚠ Bị giới hạn tốc độ — nghỉ thêm ${backoffMs}ms trước code kế tiếp`, "warn");
         } else {
+          consecTempErrors = 0;
           backoffMs = 0;
         }
         batchBackoff = backoffMs > 0;
@@ -1321,9 +1394,9 @@
       if (originalXhrOpen && originalXhrSend) { XMLHttpRequest.prototype.open = originalXhrOpen; XMLHttpRequest.prototype.send = originalXhrSend; }
     };
 
-    console.log("%cTỰ ĐỘNG ĐỔI CODE DELTA FORCE", "");
-    console.log(`Tổng code: ${CODES.length}${RUN_CODES.length < CODES.length ? ` (chạy ${RUN_CODES.length})` : ""}`);
-    console.log(`Tốc độ: nghỉ ~${CONFIG.delayBetweenCodesMs}ms${CONFIG.jitterDelay ? " (±20% ngẫu nhiên)" : ""}/code · chờ phản hồi ${CONFIG.timeoutMs}ms · bấm Đổi ${CONFIG.submitClickRetries} lần · thử lại ${CONFIG.maxRetries}`);
+    logMsg("◆ TỰ ĐỘNG ĐỔI CODE DELTA FORCE", "title");
+    logMsg(`Tổng code: ${CODES.length}${RUN_CODES.length < CODES.length ? ` (chạy ${RUN_CODES.length})` : ""}`, "info");
+    logMsg(`Tốc độ: nghỉ ~${CONFIG.delayBetweenCodesMs}ms${CONFIG.jitterDelay ? " (±20% ngẫu nhiên)" : ""}/code · chờ phản hồi ${CONFIG.timeoutMs}ms · bấm Đổi ${CONFIG.submitClickRetries} lần · thử lại ${CONFIG.maxRetries}`, "info");
 
     try {
       const results = await runBatch(RUN_CODES);
@@ -1333,7 +1406,7 @@
       saveCodeHistory(hist);
 
       const okCount = results.filter(r => r.status === "SUCCESS").length;
-      console.log(`%cKẾT QUẢ TỔNG KẾT%c ${okCount}/${results.length} code thành công — nhấn nút TỔNG KẾT để xem chi tiết`, "", "");
+      logMsg(`◆ KẾT QUẢ TỔNG KẾT ${okCount}/${results.length} code thành công — nhấn nút TỔNG KẾT để xem chi tiết`, "title");
 
       const doneCodes = new Set(results.map(r => r.code));
       const unrun = stopRequested ? RUN_CODES.filter(c => !doneCodes.has(c)) : [];
