@@ -173,6 +173,7 @@
     }
     .ng-stat-row { display: grid; grid-template-columns: repeat(4, 1fr); }
     .ng-stat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px 0 2px; border-radius: 9px; transition: background 0.2s; }
+    .ng-stat[data-k="ok"], .ng-stat[data-k="used"], .ng-stat[data-k="fail"] { cursor: pointer; }
     .ng-stat:hover { background: rgba(255,255,255,0.03); }
     .ng-stat + .ng-stat::before { content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px; background: #1d2f44; }
     .ng-stat-top { display: flex; align-items: center; gap: 6px; }
@@ -215,6 +216,7 @@
     .ng-field-label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: bold; color: #8fa8bf; letter-spacing: 0.5px; margin-bottom: 4px; }
     .ng-mini-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
     .ng-mini-btn { background: transparent; border: none; color: inherit; width: 26px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; border-radius: 7px; opacity: 0.7; transition: 0.2s; }
+    .ng-mini-btn:disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
     .ng-log-title .ng-mini-btn { margin-left: auto; }
     .ng-mini-btn:hover { color: #00ffc8; opacity: 1; background: rgba(0,255,200,0.1); }
     .ng-mini-btn svg { display: block; flex: none; }
@@ -237,6 +239,7 @@
       transition: 0.2s;
     }
     #ng-code-input:focus { outline: none; border-color: rgba(0,255,200,0.55); box-shadow: 0 0 0 3px rgba(0,255,200,0.08); }
+    #ng-code-input[readonly] { opacity: 0.65; cursor: not-allowed; }
     #ng-code-input::placeholder { color: #5c7389; }
     #ng-code-stats { font-size: 11px; color: #8fa8bf; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
     #ng-code-stats span { padding: 2px 10px; border-radius: 99px; border: 1px solid; background: rgba(255,255,255,0.02); font-weight: 600; }
@@ -347,6 +350,10 @@
     .ng-pill.cat-bad { color: #ff6b78; border-color: rgba(255,82,82,0.55); background: rgba(255,82,82,0.07); }
     .ng-pill.cat-warn { color: #ffc400; border-color: rgba(255,196,0,0.55); background: rgba(255,196,0,0.07); }
     .ng-pill.cat-info { color: #b388ff; border-color: rgba(179,136,255,0.55); background: rgba(179,136,255,0.07); }
+    #ng-sum-search-wrap { padding: 0 12px 8px; }
+    #ng-sum-search { width: 100%; background: #131f2e; border: 1px solid #24374b; color: #fff; border-radius: 9px; padding: 6px 10px; box-sizing: border-box; font-family: inherit; font-size: 12px; transition: 0.2s; }
+    #ng-sum-search:focus { outline: none; border-color: rgba(0,255,200,0.55); box-shadow: 0 0 0 3px rgba(0,255,200,0.08); }
+    #ng-sum-search::placeholder { color: #5c7389; }
     #ng-sum-scroll { overflow-y: auto; padding: 0 12px 10px; }
     #ng-sum-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     #ng-sum-table th { text-align: left; color: #8fa8bf; font-size: 11px; letter-spacing: 0.5px; border-bottom: 1px solid #273b4f; padding: 6px 8px; position: sticky; top: 0; background: #0c1420; }
@@ -355,8 +362,8 @@
     #ng-sum-footer { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 12px 10px; border-top: 1px solid #182534; font-size: 12px; color: #8fa8bf; align-items: center; }
     #ng-sum-footer b { color: #00ffc8; }
     #ng-sum-actions { margin-left: auto; display: flex; gap: 6px; }
-    #ng-sum-copy, #ng-sum-copy-codes, #ng-sum-csv { background: rgba(0,255,200,0.05); color: #00ffc8; border: 1px solid rgba(0,255,200,0.45); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 11px; letter-spacing: 0.4px; cursor: pointer; transition: 0.2s; font-family: inherit; }
-    #ng-sum-copy:hover, #ng-sum-copy-codes:hover, #ng-sum-csv:hover { background: rgba(0,255,200,0.13); border-color: #00ffc8; }
+    #ng-sum-copy, #ng-sum-copy-codes, #ng-sum-load, #ng-sum-csv { background: rgba(0,255,200,0.05); color: #00ffc8; border: 1px solid rgba(0,255,200,0.45); padding: 6px 10px; border-radius: 8px; font-weight: bold; font-size: 11px; letter-spacing: 0.4px; cursor: pointer; transition: 0.2s; font-family: inherit; }
+    #ng-sum-copy:hover, #ng-sum-copy-codes:hover, #ng-sum-load:hover, #ng-sum-csv:hover { background: rgba(0,255,200,0.13); border-color: #00ffc8; }
     tr.ng-row-ok td { color: #00e676; }
     tr.ng-row-bad td { color: #ff6b78; }
     tr.ng-row-warn td { color: #ffc400; }
@@ -462,8 +469,8 @@
   const statusCategory = s => s === "SUCCESS" ? "ok" : (["EXPIRED", "INVALID", "PRESENT_ERROR"].includes(s) ? "bad" : (["LIMIT_REACHED", "USED"].includes(s) ? "warn" : "info"));
   const closeSummary = () => { modal.style.display = "none"; };
 
-  summaryBtn.onclick = () => {
-    if (!lastSummary) return;
+  const openSummary = (initialCat = "") => {
+    if (!lastSummary || !lastSummary.length) return;
     const stats = {};
     lastSummary.forEach(r => { stats[r.label] = stats[r.label] || { count: 0, cat: statusCategory(r.status) }; stats[r.label].count++; });
     const ran = lastSummary.filter(r => r.status !== "SKIPPED").length;
@@ -480,11 +487,14 @@
           <span class="ng-pill cat-total ng-pill-active" data-label="">TỔNG ${lastSummary.length}</span>
           ${Object.entries(stats).map(([label, s]) => `<span class="ng-pill cat-${s.cat}" data-label="${escHtml(label)}">${escHtml(label)} ${s.count}</span>`).join("")}
         </div>
+        <div id="ng-sum-search-wrap">
+          <input id="ng-sum-search" type="search" placeholder="🔍 Tìm mã code hoặc thông báo...">
+        </div>
         <div id="ng-sum-scroll">
           <table id="ng-sum-table">
             <thead><tr><th>STT</th><th>CODE</th><th>TRẠNG THÁI</th><th>THÔNG BÁO</th></tr></thead>
             <tbody>
-              ${lastSummary.map(r => `<tr data-label="${escHtml(r.label)}" class="ng-row-${statusCategory(r.status)}"><td>${escHtml(r.stt)}</td><td>${escHtml(r.code)}</td><td>${escHtml(r.label)}</td><td>${escHtml(r.note)}</td></tr>`).join("")}
+              ${lastSummary.map(r => `<tr data-label="${escHtml(r.label)}" data-code="${escHtml(r.code.toLowerCase())}" data-note="${escHtml((r.note || "").toLowerCase())}" class="ng-row-${statusCategory(r.status)}"><td>${escHtml(r.stt)}</td><td>${escHtml(r.code)}</td><td>${escHtml(r.label)}</td><td>${escHtml(r.note)}</td></tr>`).join("")}
             </tbody>
           </table>
         </div>
@@ -495,6 +505,7 @@
           <span id="ng-sum-actions">
             <button id="ng-sum-copy" title="Copy danh sách kết quả vào clipboard (theo bộ lọc đang chọn)">📋 COPY</button>
             <button id="ng-sum-copy-codes" title="Chỉ copy các mã code (mỗi mã 1 dòng) theo bộ lọc đang chọn">🔑 COPY MÃ</button>
+            <button id="ng-sum-load" title="Nạp các mã đang lọc vào ô nhập code">↩ NẠP LẠI</button>
             <button id="ng-sum-csv" title="Tải kết quả ra file CSV (mở được bằng Excel)">⬇ CSV</button>
           </span>
         </div>
@@ -503,15 +514,38 @@
     modal.style.display = "flex";
     document.getElementById("ng-sum-close").onclick = closeSummary;
     let sumFilterLabel = "";
-    modal.querySelectorAll(".ng-pill").forEach(p => {
+    let sumQuery = "";
+    const applySumFilter = () => {
+      modal.querySelectorAll("#ng-sum-table tbody tr").forEach(tr => {
+        const matchLabel = !sumFilterLabel || tr.dataset.label === sumFilterLabel;
+        const matchQuery = !sumQuery || tr.dataset.code.includes(sumQuery) || tr.dataset.note.includes(sumQuery);
+        tr.style.display = (matchLabel && matchQuery) ? "" : "none";
+      });
+    };
+    const pills = [...modal.querySelectorAll(".ng-pill")];
+    pills.forEach(p => {
       p.onclick = () => {
-        const label = p.dataset.label;
-        sumFilterLabel = label;
-        modal.querySelectorAll(".ng-pill").forEach(x => x.classList.toggle("ng-pill-active", x === p));
-        modal.querySelectorAll("#ng-sum-table tbody tr").forEach(tr => { tr.style.display = (!label || tr.dataset.label === label) ? "" : "none"; });
+        sumFilterLabel = p.dataset.label;
+        pills.forEach(x => x.classList.toggle("ng-pill-active", x === p));
+        applySumFilter();
       };
     });
-    const filteredRows = () => lastSummary.filter(r => !sumFilterLabel || r.label === sumFilterLabel);
+    if (initialCat) {
+      const targetPill = pills.find(p => p.classList.contains(`cat-${initialCat}`));
+      if (targetPill) targetPill.click();
+    }
+    const searchEl = document.getElementById("ng-sum-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", () => {
+        sumQuery = searchEl.value.trim().toLowerCase();
+        applySumFilter();
+      });
+    }
+    const filteredRows = () => lastSummary.filter(r => {
+      const matchLabel = !sumFilterLabel || r.label === sumFilterLabel;
+      const matchQuery = !sumQuery || r.code.toLowerCase().includes(sumQuery) || (r.note || "").toLowerCase().includes(sumQuery);
+      return matchLabel && matchQuery;
+    });
     const stampNow = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
     const copyText = async (text) => {
       let copied = false;
@@ -557,6 +591,17 @@
       if (copied) flashBtn(copyCodesBtn, "✔ ĐÃ COPY");
       appendLog(copied ? `🔑 Đã copy ${rows.length} mã code vào clipboard` : "⚠ Không copy được vào clipboard", copied ? "info" : "bad");
     };
+    const loadBtn = document.getElementById("ng-sum-load");
+    if (loadBtn) {
+      loadBtn.onclick = () => {
+        const rows = filteredRows();
+        if (!rows.length || isRunning) return;
+        codeInput.value = rows.map(r => r.code).join("\n");
+        updateCodeStats();
+        closeSummary();
+        appendLog(`↩ Đã nạp ${rows.length} mã từ Tổng kết vào ô nhập`, "info");
+      };
+    }
     document.getElementById("ng-sum-csv").onclick = () => {
       const rows = filteredRows();
       if (!rows.length) return;
@@ -576,6 +621,7 @@
       appendLog(`⬇ Đã tải ${name} (${rows.length} dòng)`, "info");
     };
   };
+  summaryBtn.onclick = () => openSummary("");
   modal.addEventListener("click", e => { if (e.target === modal) closeSummary(); });
 
   // ===== MODAL CÀI ĐẶT TỐC ĐỘ =====
@@ -725,14 +771,17 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeSummary(); closeSettings(); } });
 
   const body = document.getElementById("ng-body");
-  document.getElementById("ng-minimize").onclick = () => {
-    if (body.style.display === "none") {
-      body.style.display = "flex";
-      document.getElementById("ng-minimize").innerHTML = ICONS.chevDown;
-    } else {
-      body.style.display = "none";
-      document.getElementById("ng-minimize").innerHTML = ICONS.chevUp;
-    }
+  const minBtn = document.getElementById("ng-minimize");
+  const PANEL_MIN_KEY = "ng_df_panel_min";
+  const applyMinimize = (min) => {
+    body.style.display = min ? "none" : "flex";
+    minBtn.innerHTML = min ? ICONS.chevUp : ICONS.chevDown;
+  };
+  try { if (localStorage.getItem(PANEL_MIN_KEY) === "1") applyMinimize(true); } catch (_) {}
+  minBtn.onclick = () => {
+    const nextMin = body.style.display !== "none";
+    applyMinimize(nextMin);
+    try { localStorage.setItem(PANEL_MIN_KEY, nextMin ? "1" : "0"); } catch (_) {}
   };
 
   // Kéo panel bằng chuột lẫn cảm ứng + lưu vị trí
@@ -754,6 +803,11 @@
   restorePanelPos();
 
   const header = document.getElementById("ng-header");
+  header.addEventListener("dblclick", e => {
+    if (e.target.closest("button")) return;
+    resetPanelPos();
+    try { localStorage.removeItem(PANEL_POS_KEY); } catch (_) {}
+  });
   let dragId = null, dragX = 0, dragY = 0;
   header.addEventListener("pointerdown", e => {
     if (e.target.closest("button")) return;
@@ -869,8 +923,9 @@
   const updateProgressBar = () => {
     if (!progressBarEl || !progressBarEl.classList.contains("ng-pg-on")) return;
     const done = currentResults.length;
+    const ok = currentResults.filter(r => r.status === "SUCCESS").length;
     const pct = totalCodesCount ? Math.min(100, Math.round((done / totalCodesCount) * 100)) : 0;
-    if (progressTextEl) progressTextEl.textContent = `${done}/${totalCodesCount} · ${pct}%`;
+    if (progressTextEl) progressTextEl.textContent = `${done}/${totalCodesCount} · ${pct}% · ✔${ok}`;
     if (progressFillEl) progressFillEl.style.width = pct + "%";
     progressBarEl.classList.toggle("ng-pg-slow", batchBackoff);
   };
@@ -1013,6 +1068,7 @@
     setCurSub("Đang xử lý...", "ng-sub-run");
     clearCurCountdown();
     summaryBtn.disabled = true;
+    setInputLocked(true);
     updateRetryBtn();
 
     currentResults = [];
@@ -1048,6 +1104,7 @@
     startBtn.classList.remove("ng-running", "ng-stop-mode");
     setStartIco("crosshair");
     startBtnText.innerText = "BẮT ĐẦU LẠI";
+    setInputLocked(false);
     summaryBtn.disabled = !lastSummary.length;
     updateRetryBtn();
     sessionStats.totalMs += Date.now() - runT0;
@@ -1086,7 +1143,29 @@
   codeInput.addEventListener("input", updateCodeStats);
   updateCodeStats();
 
-  document.getElementById("ng-clear-input-btn").onclick = () => {
+  const remoteBtn = document.getElementById("ng-remote-btn");
+  const pasteBtn = document.getElementById("ng-paste-btn");
+  const clearInputBtn = document.getElementById("ng-clear-input-btn");
+  const setInputLocked = (locked) => {
+    codeInput.readOnly = locked;
+    [remoteBtn, pasteBtn, clearInputBtn].forEach(b => { if (b) b.disabled = locked; });
+  };
+  document.querySelectorAll("#ng-stats-box .ng-stat").forEach(el => {
+    const catMap = { ok: "ok", used: "warn", fail: "bad" };
+    const cat = catMap[el.dataset.k];
+    if (!cat) return;
+    el.addEventListener("click", () => {
+      if (!isRunning && lastSummary && lastSummary.length) openSummary(cat);
+    });
+  });
+  codeInput.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !isRunning) {
+      e.preventDefault();
+      startBtn.click();
+    }
+  });
+
+  clearInputBtn.onclick = () => {
     if (!codeInput.value.trim()) return;
     codeInput.value = "";
     updateCodeStats();

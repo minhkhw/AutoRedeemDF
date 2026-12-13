@@ -16,6 +16,11 @@ const setStatus = (ok) => {
   }
 };
 
+if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getManifest) {
+  const verEl = document.getElementById("ext-ver");
+  if (verEl) verEl.textContent = "· v" + chrome.runtime.getManifest().version;
+}
+
 if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.query) {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     const url = (tabs[0] && tabs[0].url) || "";
